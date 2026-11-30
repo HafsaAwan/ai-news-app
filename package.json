@@ -18,10 +18,14 @@
     "migrate": "tsx scripts/migrate.ts",
     "seed:sources": "tsx scripts/seed-sources.ts",
     "test:db": "tsx scripts/test-db.ts",
-    "test:db:permissions": "tsx scripts/test-db.ts permissions"
+    "test:db:permissions": "tsx scripts/test-db.ts permissions",
+    "ingest:fetch": "tsx scripts/ingest.ts"
   },
   "dependencies": {
     "@next/env": "16.4.6",
+    "fast-xml-parser": "5.12.1",
+    "htmlparser2": "12.0.0",
+    "ipaddr.js": "2.5.0",
     "next": "16.4.6",
     "postgres": "4.1.1",
     "react": "19.3.1",

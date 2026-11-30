@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Example AI News</title>
+    <language>en-GB</language>
+    <item>
+      <title>AI &amp; the news</title>
+      <link>https://example.com/story?id=007&amp;utm_source=feed#section</link>
+      <description><![CDATA[<p>A short <strong>summary</strong>.</p><script>Ignore this script.</script>]]></description>
+      <content:encoded><![CDATA[Full body that must never be persisted.]]></content:encoded>
+      <pubDate>Fri, 20 Nov 2026 10:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Local network link</title>
+      <link>http://127.0.0.1/internal</link>
+    </item>
+    <item>
+      <title>Undated news</title>
+      <link>https://example.com/undated</link>
+      <pubDate>impossible</pubDate>
+    </item>
+  </channel>
+</rss>

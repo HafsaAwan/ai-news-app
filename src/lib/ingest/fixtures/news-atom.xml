@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en" xml:base="https://example.org/news/">
+  <title>Atom feed</title>
+  <entry>
+    <title>AI coding &amp; tools</title>
+    <link rel="self" href="feed.atom"/>
+    <link rel="alternate" href="story?edition=uk&amp;fbclid=remove"/>
+    <summary type="html">&lt;p&gt;A short Atom summary.&lt;/p&gt;</summary>
+    <content type="html">Full body that must never be persisted.</content>
+    <published>2026-11-20T14:00:00+02:00</published>
+    <updated>2026-11-21T14:00:00+02:00</updated>
+  </entry>
+</feed>

@@ -32,6 +32,7 @@ export const sources = z.array(z.object({
 const signals = z.array(z.string().min(1)).min(1).refine(unique);
 export const keywords = z.object({
   strongSignals: signals,
+  nameSignals: signals,
   topicSignals: z.record(id, signals),
 }).parse(keywordData);
 

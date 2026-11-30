@@ -6,6 +6,7 @@
     "machine learning",
     "AI agent"
   ],
+  "nameSignals": ["OpenAI", "ChatGPT", "DeepMind", "Hugging Face", "large language models"],
   "topicSignals": {
     "models": [
       "model release",
