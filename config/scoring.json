@@ -1,0 +1,35 @@
+{
+  "tier": {
+    "lab": 35,
+    "curator": 20,
+    "news": 10
+  },
+  "coverage": {
+    "perAdditionalSource": 5,
+    "max": 20
+  },
+  "importance": {
+    "perLevel": 5,
+    "max": 25
+  },
+  "freshness": {
+    "hours": 48,
+    "max": 15
+  },
+  "hackerNews": {
+    "pointsPerBoost": 20,
+    "max": 5,
+    "maxLookups": 8
+  },
+  "paywall": {
+    "free": 0,
+    "metered": -2,
+    "paywalled": -6,
+    "unknown": 0
+  },
+  "digest": {
+    "maxStories": 30,
+    "varietySlots": 5,
+    "varietyMaxGap": 5
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "models": ["reasoning model", "reasoning models", "multimodal model", "new model", "model update", "model weights", "model upgrade", "model performance", "model architecture"],
+  "agents": ["ai agents", "agentic workflow", "agentic workflows", "autonomous agent", "autonomous agents", "multi agent", "browser automation", "tool calling"],
+  "developer_tools": ["coding assistants", "coding agent", "coding agents", "code generation", "code review", "software debugging", "harness adapters", "sdk", "developer tools", "on-device inference", "edge deployment", "inference runtime"],
+  "products": ["ai app", "ai assistant", "ai assistants", "ai chatbot", "chatbot feature", "voice mode", "image generator", "video generator", "image editor", "consumer hardware", "hardware product", "voice assistant", "siri ai"],
+  "research": ["research team", "peer reviewed", "scientific discovery", "scientific method", "training method", "fine tuning", "post training", "drug candidates", "evaluation method", "controlled experiments", "experimental results"],
+  "business": ["raises funding", "raises capital", "funding round", "series a", "series b", "acquisition", "data centers", "data centres", "datacenter", "datacenters", "enterprise adoption", "licensing deal", "licensing deals", "hardware ambitions", "market competition"],
+  "policy": ["tax for moving", "export controls", "export restrictions", "ai rules", "ai bill", "ai act", "ai oversight", "antitrust", "regulators", "court ruling"],
+  "safety": ["prompt injection", "data leak", "security flaw", "jailbreak", "guardrails", "misuse", "gun alert", "privacy risks", "safety evaluations", "threat to encryption", "end-to-end encrypted", "end-to-end encryption", "frontier ai risks", "catastrophic risks"],
+  "society": ["students", "teachers", "school", "classroom", "workers", "job losses", "copyright", "deepfakes", "election"],
+  "open_source": ["open weight", "open source models", "open source ai", "open model weights", "public dataset", "open dataset", "open source license"]
+}
