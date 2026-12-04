@@ -21,7 +21,8 @@
     "test:db:permissions": "tsx scripts/test-db.ts permissions",
     "ingest:fetch": "tsx scripts/ingest.ts",
     "ingest": "tsx scripts/build-digest.ts",
-    "check:ai": "tsx scripts/check-ai.ts"
+    "check:ai": "tsx scripts/check-ai.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@next/env": "16.4.6",
@@ -35,6 +36,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.5",
     "@types/react": "19.3.0",

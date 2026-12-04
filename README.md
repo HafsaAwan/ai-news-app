@@ -8,6 +8,25 @@ Run `npm ci` and `npm run dev`. The homepage and local checks work without datab
 
 The API requires the reviewed M5 migration `0003_public_read_api.sql`. Apply it only to an approved database. It adds read grants and projections. It creates no news records and releases no content.
 
+### Preview the deck locally
+
+Start the development server with `npm run dev` and open `http://localhost:3000/?preview=deck` (use the port printed by Next.js if it differs). This development-only view has 30 fictional stories and shows the first 10 by default in one scrollable feed. Use **Preferences** to change the count or **Reset Preview Progress** to clear seen stories and bonus rounds while keeping saves, mutes and your preferred count. The preview uses separate browser storage and makes no public API requests. The regular homepage uses the public digest and shows a pending state until the day's news is released.
+
+For browser checks, install Chromium with `npx playwright install chromium`, then run `npm run test:e2e`. Stop any development server you started for a manual preview with Ctrl+C when finished.
+
+Optional migration `0004_public_story_coverage.sql` supplies secondary publisher links to the feed. Until it is approved and applied, the feed can show the primary publisher and coverage count. After approval and application, run this read-only query in a disposable environment with an existing released story with coverage and an existing unpublished story. Only the released ID should return rows. The zero UUID should return none.
+
+```sql
+begin read only;
+set local role anon;
+select * from public.news_story_coverage(array[
+  '<released-story-uuid>'::uuid,
+  '<unpublished-story-uuid>'::uuid,
+  '00000000-0000-0000-0000-000000000000'::uuid
+]);
+rollback;
+```
+
 Use the HTTPS project API origin from Supabase, such as `https://PROJECT_REF.supabase.co`. Restart the dev server after editing `.env.local`. A publishable key can also be read from the legacy anon variable for compatibility. In development the server terminal reports a safe failure category for API reads. Public clients receive a generic error.
 
 ## Public API
@@ -36,7 +55,7 @@ These examples illustrate the contract.
 {"digest_date":"2026-12-04","state":"pending","story_ids":[],"stories":[],"generated_at":"2026-12-04T12:00:00.000Z"}
 ```
 
-A final digest uses `state: "final"` and includes story cards and their IDs in the same order.
+A final digest uses `state: "final"` and includes story cards and their IDs in the same order. Multi-source cards can include `coverage`, an array of secondary publisher slugs, names, tiers and original URLs.
 
 **Story listing**
 

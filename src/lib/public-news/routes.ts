@@ -126,7 +126,9 @@ function inRankOrder(ids: string[], rows: StoryRow[], catalog: SourceRow[], orig
   });
 }
 
-async function daily(day: string, size: number, request: Request, now: Date) {
+const coverageRow = z.object({ story_id: id, slug, name: z.string(), tier, url: z.string() });
+
+async function daily(day: string, size: number, request: Request, now: Date, includeCoverage = false) {
   const [digest] = await readRows("digests", {
     select: "digest_date,state,story_ids,finalised_at", digest_date: "eq." + day, state: "eq.final", limit: "1",
   }, digestRow);
@@ -136,7 +138,19 @@ async function daily(day: string, size: number, request: Request, now: Date) {
   }
   const [rows, catalog] = digest.story_ids.length
     ? await Promise.all([storiesByIds(digest.story_ids, now), sources()]) : [[], []];
-  const stories = inRankOrder(digest.story_ids, rows, catalog, siteOrigin(request), now).slice(0, size);
+  const ranked = inRankOrder(digest.story_ids, rows, catalog, siteOrigin(request), now).slice(0, size);
+  const covered = includeCoverage ? ranked.filter(({ coverage_count }) => coverage_count > 1) : [];
+  const links = covered.length ? await readRows("rpc/news_story_coverage", {
+    p_story_ids: "{" + covered.map(({ id }) => id).join(",") + "}",
+  }, coverageRow).catch(() => []) : [];
+  const stories = ranked.map((story) => {
+    const coverage = links.flatMap((item) => {
+      if (item.story_id !== story.id || item.slug === story.primary_source.slug) return [];
+      const url = cleanLink(item.url);
+      return url ? [{ slug: item.slug, name: item.name, tier: item.tier, url }] : [];
+    });
+    return coverage.length ? { ...story, coverage } : story;
+  });
   return { digest_date: day, state: "final", story_ids: stories.map((item) => item.id), stories };
 }
 
@@ -168,7 +182,7 @@ export function getDigest(request: Request) {
     const today = londonDate(now);
     const day = params.date ?? today;
     if (day > today) throw new Problem(400, "invalid_query");
-    const value = await daily(day, params.size, request, now);
+    const value = await daily(day, params.size, request, now, true);
     return json(value, now, value.state === "pending" ? "no-store" : publicCache);
   });
 }

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { readEnv } from "../env";
 
 type Resource = "stories" | "digests" | "weekly_recaps"
-  | "rpc/news_source_catalog" | "rpc/news_health" | "rpc/news_story_page";
+  | "rpc/news_source_catalog" | "rpc/news_health" | "rpc/news_story_page" | "rpc/news_story_coverage";
 
 function connection(): { origin: URL; headers: Record<string, string> } {
   const env = readEnv("database-read");

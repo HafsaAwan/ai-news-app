@@ -110,6 +110,28 @@ test("omits pending, unreleased and unsafe linked stories from a final digest", 
   expect(await (await digest(request("/api/v1/digest"))).json()).toMatchObject({ story_ids: [second] });
 });
 
+test("adds verified secondary source links only to released digest stories", async () => {
+  database({
+    "/rest/v1/digests": [final],
+    "/rest/v1/stories": [{ ...item, coverage_count: 2 }, { ...fallback, public_at: null }],
+    "/rest/v1/rpc/news_source_catalog": [publisher],
+    "/rest/v1/rpc/news_story_coverage": [
+      { story_id: first, slug: publisher.slug, name: publisher.name, tier: publisher.tier, url: item.canonical_url },
+      { story_id: first, slug: "other-journal", name: "Other Journal", tier: "news",
+        url: "https://other.example.org/story", description: "private" },
+      { story_id: first, slug: "bad-link", name: "Bad Link", tier: "news", url: "file:///draft" },
+      { story_id: second, slug: "unreleased-link", name: "Not public", tier: "news", url: "https://example.org/draft" },
+    ],
+  });
+  const response = await (await digest(request("/api/v1/digest"))).json();
+  expect(response.story_ids).toEqual([first]);
+  expect(response.stories[0].coverage).toEqual([{
+    slug: "other-journal", name: "Other Journal", tier: "news", url: "https://other.example.org/story",
+  }]);
+  const requestUrl = paths().find(({ pathname }) => pathname.endsWith("/news_story_coverage"));
+  expect(requestUrl?.searchParams.get("p_story_ids")).toBe("{" + first + "}");
+});
+
 test("filters by topic, tier, publisher slug and search, and forwards a deterministic cursor", async () => {
   const observed: URL[] = [];
   database({
