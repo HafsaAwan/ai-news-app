@@ -42,17 +42,27 @@ Package manager: npm.
 * Reuse successful enrichment and protect all model calls with shared daily limits. Do not fall back to paid models.
 * No ads, no analytics, no trackers. Ever.
 * Write all app copy and docs in simple words and short sentences. Do not use em dashes or decorative dash punctuation.
-* Codex writes and maintains tests but Hafsa executes them in her own Windows PowerShell terminal. Do not run lint, typecheck, unit tests, end to end tests, production builds, live integration checks or migrations by default. Only run them if Hafsa explicitly asks.
-* Before any feature is ready for testing, stop and send a TEST HANDOFF with exact commands, what each command checks, expected results and any safe manual checks. Wait for Hafsa's output. Never invent PASS results.
-* Do not tick a milestone or claim done until Hafsa reports that required checks passed. If she shares a failure, diagnose and fix the code, then send a smaller retest handoff.
+* Hafsa configures credentials and reviews factual news quality and frontend design. Codex may inspect code and run safe read-only checks within approved scope. Get Hafsa's approval before database writes, migrations, destructive actions or deployment. Never print secrets or weaken evidence validation, TLS or RLS.
+
+## Verification and API budgets
+* Run safe offline lint, strict TypeScript, mocked tests and production builds without asking each time. Use focused tests during development, with up to three fix and test cycles per issue.
+* Run npm run check once when ready. If it fails, diagnose and fix the cause, then rerun it once. If it still fails, stop and report the blocker. Ask before exceeding either limit. Reuse passing results when relevant code has not changed.
+* Get explicit approval before live Gemini, Groq, OpenRouter or other paid or quota-limited provider calls. Each approved test must specify the provider, number of stories or requests, maximum attempts including retries, applicable daily quota and expected database changes.
+* Do not automatically repeat failed live calls. Application caps are hard limits. Use mocks for routine development and regression tests. Ordinary unit tests must never contact live RSS feeds or external APIs.
+
+## Local server lifecycle
+* Before starting Next.js or another local server for an automated smoke test, check for a running server. Reuse a compatible server when safe.
+* Record the process ID of any server you start. Stop the server and its child processes when testing ends, even if a test fails. Verify that your server and its children have stopped before handing control back.
+* Never terminate a process started by Hafsa or another application. Leave your test server running only at Hafsa's explicit request. List any servers deliberately left running and their addresses in the final handoff.
 
 ## Definition of done
-A task is done only when Hafsa runs and confirms the required checks, new logic has tests, the results are recorded in docs/PROGRESS.md, and Hafsa commits the change with a clear message. A waiting test is not a passed test.
+A milestone is ready for review when local checks pass, new logic has tests, and Codex records the results. Hafsa approves the milestone and handles its commit. Wait for her approval before marking it complete or starting the next milestone.
 
 ## How to work
-* Plan first for any task that touches more than three files. Share the plan, then build.
-* Work in small steps. After Hafsa confirms PASS, record the results locally and give her the exact PowerShell commands to review and commit the approved changes.
-* Use the TEST HANDOFF format in Part 2A after a testable feature or completed milestone. Give exact Windows PowerShell commands. Do not spend Codex time running tests by default.
+* From M4 onward, this workflow replaces the manual local testing instructions in the build guide. Use the guide for product scope and milestone requirements.
+* Plan each milestone, define acceptance criteria and implement the approved scope. Share the plan before changes spanning more than three files.
+* Test success, failures, fallback and repeat runs with realistic fixtures and mocks. Review strict types, security, existing database records, maintainability and the final Git diff.
+* Send one handoff covering the changes, actual checks and results, unresolved issues, verification budget used, external operations needing approval, manual PowerShell commands and the Git review.
 * When a choice is not covered, pick the simplest option, record it in docs/PROGRESS.md, and continue.
 * Stop and ask Hafsa only when you need a key, an account action, or a choice that affects cost or security.
 * If you make the same mistake twice, write a short rule for it here.
