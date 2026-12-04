@@ -2,11 +2,11 @@ import { loadEnvConfig } from "@next/env";
 import postgres from "postgres";
 import { readEnv } from "../src/lib/env";
 
-export function openDatabase() {
+export function openDatabase(max = 1) {
   loadEnvConfig(process.cwd(), true, { info() {}, error() {} });
   const { SUPABASE_DB_URL } = readEnv("database-migrate");
   return postgres(SUPABASE_DB_URL, {
-    max: 1,
+    max,
     connect_timeout: 10,
     ssl: { rejectUnauthorized: true },
     onnotice() {},
@@ -16,10 +16,11 @@ export function openDatabase() {
 export async function runDatabaseTask(
   name: string,
   task: (sql: ReturnType<typeof openDatabase>) => Promise<void>,
+  max = 1,
 ) {
   let sql: ReturnType<typeof openDatabase> | undefined;
   try {
-    sql = openDatabase();
+    sql = openDatabase(max);
     await task(sql);
   } catch (error) {
     // Database errors can include credentials, SQL parameters and connection details.

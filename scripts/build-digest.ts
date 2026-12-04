@@ -5,6 +5,7 @@ import { groupArticles, type Article, type StoryGroup } from "../src/lib/digest/
 import { hackerNewsBoost } from "../src/lib/digest/hacker-news";
 import { buildDigest, freshnessMs, londonDate, scoreGroup, type RankedStory } from "../src/lib/digest/rank";
 import { runDatabaseTask } from "./database";
+import { runEnrichment } from "./enrich-digest";
 
 const jobName = "ingest";
 const weekMs = 7 * 24 * 60 * 60 * 1000;
@@ -219,7 +220,12 @@ const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const limitArg = args.find((arg) => arg.startsWith("--limit="));
 const limit = limitArg ? Number(limitArg.slice("--limit=".length)) : 200;
-if (args.some((arg) => arg !== "--dry-run" && arg !== limitArg)
+if (args.includes("--enrich")) {
+  void runEnrichment(args).catch(() => {
+    console.error("AI enrichment stopped unexpectedly.");
+    process.exitCode = 1;
+  });
+} else if (args.some((arg) => arg !== "--dry-run" && arg !== limitArg)
   || new Set(args).size !== args.length || !Number.isInteger(limit) || limit < 1 || limit > 500) {
   console.error("Usage: npm run ingest -- [--dry-run] [--limit=1-500]");
   process.exitCode = 1;

@@ -41,6 +41,17 @@ export function assignTopics(
 
 const clamp = (value: number) => Math.max(0, Math.min(100, Math.round(value * 100) / 100));
 
+export function fallbackImportance(tier: Article["tier"], coverage: number, description: string) {
+  return coverage >= 3 ? 4 : tier === "lab" || coverage === 2 ? 3
+    : tier === "curator" || description ? 3 : 2;
+}
+
+export function finishScore(preliminary: number, importance: number, tier: Article["tier"]) {
+  const verdict: Verdict = importance >= 4 || (tier === "lab" && importance >= 3)
+    ? "read" : importance === 3 ? "skim" : "skip";
+  return { verdict, score: clamp(preliminary + Math.min(weights.importance.max, importance * weights.importance.perLevel)) };
+}
+
 export function scoreGroup(group: StoryGroup, now: Date, hnPoints = group.hnPoints) {
   const primary = choosePrimary(group.articles);
   const coverage = new Set(group.articles.map(({ sourceId }) => sourceId)).size;
@@ -52,15 +63,12 @@ export function scoreGroup(group: StoryGroup, now: Date, hnPoints = group.hnPoin
     + (fresh ? weights.freshness.max * (1 - age / freshnessMs) : 0)
     + Math.min(weights.hackerNews.max, Math.max(0, hnPoints))
     + weights.paywall[paywall];
-  const importance = coverage >= 3 ? 4 : primary.tier === "lab" || coverage === 2 ? 3
-    : primary.tier === "curator" || primary.description ? 3 : 2;
-  const verdict: Verdict = importance >= 4 || (primary.tier === "lab" && importance >= 3)
-    ? "read" : importance === 3 ? "skim" : "skip";
+  const importance = fallbackImportance(primary.tier, coverage, primary.description);
   return {
-    group, primary, coverage, fresh, paywall, importance, verdict, hnPoints,
+    group, primary, coverage, fresh, paywall, importance, hnPoints,
     topics: assignTopics(primary.title, primary.description, group.articles.filter(({ id }) => id !== primary.id)),
     preliminary: clamp(preliminary),
-    score: clamp(preliminary + Math.min(weights.importance.max, importance * weights.importance.perLevel)),
+    ...finishScore(clamp(preliminary), importance, primary.tier),
   };
 }
 
@@ -77,15 +85,21 @@ export function buildDigest(candidates: RankedStory[]) {
     seen.add(candidate.group.id);
     return true;
   });
-  const first: RankedStory[] = [];
+  return diversify(remaining.map((story) => ({ story, topics: story.topics, rankScore: story.preliminary })))
+    .slice(0, weights.digest.maxStories).map(({ story }) => story);
+}
+
+export function diversify<T extends { topics: string[]; rankScore: number }>(ranked: T[]) {
+  const remaining = [...ranked];
+  const first: T[] = [];
   const clusters = new Set<string>();
   while (first.length < weights.digest.varietySlots && remaining.length) {
-    const floor = remaining[0].preliminary - weights.digest.varietyMaxGap;
-    const index = remaining.findIndex(({ topics, preliminary }) =>
-      topics[0] !== undefined && !clusters.has(topics[0]) && preliminary >= floor);
+    const floor = remaining[0].rankScore - weights.digest.varietyMaxGap;
+    const index = remaining.findIndex(({ topics, rankScore }) =>
+      topics[0] !== undefined && !clusters.has(topics[0]) && rankScore >= floor);
     const [choice] = remaining.splice(Math.max(0, index), 1);
     if (choice.topics[0]) clusters.add(choice.topics[0]);
     first.push(choice);
   }
-  return [...first, ...remaining].slice(0, weights.digest.maxStories);
+  return [...first, ...remaining];
 }
